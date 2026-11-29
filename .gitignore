@@ -1,0 +1,38 @@
+# 환경변수 (절대 올리면 안 됨)
+.env
+.env.local
+.env.*.local
+
+# 의존성
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+
+# 빌드 결과물
+frontend/dist/
+frontend/dist-ssr/
+
+# 로그
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# macOS
+.DS_Store
+
+# 에디터
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.sw?
+
+# 기타
+*.local
+*.tsbuildinfo
+
+# 부하 테스트
+perf/.venv/
+k6/data/
+k6/results/*.json

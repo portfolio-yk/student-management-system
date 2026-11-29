@@ -26,8 +26,31 @@ const router = createRouter({
     {
       path: '/counseling',
       name: 'counselingList',
-      component: () => import('../views/CounselingList.vue'), // 이 파일도 껍데기만 하나 만들어주세요!
+      component: () => import('../views/CounselingList.vue'),
       meta: { requiresAuth: true }
+    },
+    {
+      path: '/admin',
+      name: 'admin',
+      component: () => import('../views/PermissionManager.vue'),
+      meta: { requiresAuth: true, requiresMaster: true }
+    },
+    {
+      path: '/analytics',
+      name: 'analytics',
+      component: () => import('../views/AnalyticsDashboard.vue'),
+      meta: { requiresAuth: true }
+    },
+    {
+      path: '/admin/approvals',
+      name: 'adminApprovals',
+      component: () => import('../views/UserApprovalView.vue'),
+      meta: { requiresAuth: true, requiresMaster: true }
+    },
+    {
+      path: '/social-callback',
+      name: 'socialCallback',
+      component: () => import('../views/SocialCallback.vue'),
     }
   ]
 })
@@ -35,12 +58,18 @@ const router = createRouter({
 // 네비게이션 가드: 로그인 안 한 사용자가 메인 페이지로 가려고 하면 로그인 창으로 튕겨냄
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore()
-  
+
   if (to.meta.requiresAuth && !authStore.user) {
-    next('/login') // 로그인 안 했으면 로그인 페이지로
-  } else {
-    next() // 통과
+    return next('/login')
   }
+  if (to.meta.requiresMaster && authStore.user?.role !== 'master') {
+    return next('/')
+  }
+  // master는 /admin/* 외 페이지 접근 시 /admin/approvals로 리디렉션
+  if (authStore.user?.role === 'master' && !to.path.startsWith('/admin') && to.path !== '/login') {
+    return next('/admin/approvals')
+  }
+  next()
 })
 
 export default router

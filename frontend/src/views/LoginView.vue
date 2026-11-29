@@ -1,36 +1,95 @@
 <template>
-  <div class="login-wrapper">
-    <div class="login-card">
-      <div class="login-header">
-        <h2>학생 관리 시스템</h2>
-        <p>환영합니다! 아이디와 비밀번호를 입력해주세요.</p>
+  <div class="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-blue-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+      <!-- 로고 영역 -->
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-indigo-600 rounded-2xl shadow-lg mb-4">
+          <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900">학생 관리 시스템</h1>
+        <p class="text-sm text-gray-500 mt-1">Student Management System</p>
       </div>
 
-      <form @submit.prevent="handleLogin" class="login-form">
-        <div class="input-group">
-          <label for="login_id">아이디</label>
-          <input 
-            type="text" 
-            id="login_id"
-            v-model="login_id" 
-            placeholder="아이디를 입력하세요" 
-            required
-          />
+      <!-- 카드 -->
+      <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-8">
+        <h2 class="text-lg font-semibold text-gray-800 mb-6">로그인</h2>
+
+        <form @submit.prevent="handleLogin" class="space-y-5">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">아이디</label>
+            <input
+              type="text"
+              v-model="login_id"
+              placeholder="아이디를 입력하세요"
+              required
+              class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent focus:bg-white transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">비밀번호</label>
+            <input
+              type="password"
+              v-model="password"
+              placeholder="비밀번호를 입력하세요"
+              required
+              class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent focus:bg-white transition"
+            />
+          </div>
+
+          <div v-if="errorMsg" class="flex items-center gap-2 p-3 bg-red-50 border border-red-100 rounded-xl text-sm text-red-600">
+            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+            </svg>
+            {{ errorMsg }}
+          </div>
+
+          <button
+            type="submit"
+            :disabled="loading"
+            class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-semibold rounded-xl text-sm transition shadow-sm"
+          >
+            {{ loading ? '로그인 중...' : '로그인' }}
+          </button>
+        </form>
+
+        <!-- 구분선 -->
+        <div class="flex items-center gap-3 my-6">
+          <div class="flex-1 h-px bg-gray-200"></div>
+          <span class="text-xs text-gray-400 font-medium">또는</span>
+          <div class="flex-1 h-px bg-gray-200"></div>
         </div>
 
-        <div class="input-group">
-          <label for="password">비밀번호</label>
-          <input 
-            type="password" 
-            id="password"
-            v-model="password" 
-            placeholder="비밀번호를 입력하세요" 
-            required
-          />
-        </div>
+        <!-- 소셜 로그인 -->
+        <div class="space-y-3">
+          <!-- 카카오 -->
+          <button
+            type="button"
+            class="w-full flex items-center justify-center gap-2.5 py-3 rounded-xl text-sm font-semibold transition"
+            style="background-color: #FEE500; color: #191919;"
+            @click="loginWithKakao"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 3C6.477 3 2 6.477 2 10.8c0 2.7 1.6 5.08 4.03 6.53L5 21l4.6-2.4c.78.14 1.58.2 2.4.2 5.523 0 10-3.477 10-7.8S17.523 3 12 3z"/>
+            </svg>
+            카카오로 로그인
+          </button>
 
-        <button type="submit" class="login-btn">로그인</button>
-      </form>
+          <!-- 네이버 -->
+          <button
+            type="button"
+            class="w-full flex items-center justify-center gap-2.5 py-3 rounded-xl text-sm font-semibold text-white transition"
+            style="background-color: #03C75A;"
+            @click="loginWithNaver"
+          >
+            <span class="text-base font-black leading-none">N</span>
+            네이버로 로그인
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -43,125 +102,30 @@ import { useAuthStore } from '../stores/auth';
 
 const login_id = ref('');
 const password = ref('');
+const errorMsg = ref('');
+const loading = ref(false);
 const router = useRouter();
 const authStore = useAuthStore();
 
+const loginWithKakao = () => { window.location.href = 'http://localhost:3000/api/auth/kakao'; };
+const loginWithNaver = () => { window.location.href = 'http://localhost:3000/api/auth/naver'; };
+
 const handleLogin = async () => {
+  errorMsg.value = '';
+  loading.value = true;
   try {
     const res = await axios.post('http://localhost:3000/api/login', {
       login_id: login_id.value,
       password: password.value
     });
-    
     if (res.data.success) {
-      authStore.login({
-        user_id: res.data.user_id,
-        role: res.data.role,
-        name: res.data.name
-      });
-      router.push('/'); 
+      authStore.login(res.data);
+      router.push('/');
     }
   } catch (error) {
-    alert('로그인 실패: ' + (error.response?.data?.message || error.message));
+    errorMsg.value = error.response?.data?.message || '로그인 중 오류가 발생했습니다.';
+  } finally {
+    loading.value = false;
   }
 };
 </script>
-
-<style scoped>
-/* 화면 전체를 채우고 가운데 정렬 */
-.login-wrapper {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 80vh; /* App.vue의 패딩을 고려해 살짝 줄임 */
-}
-
-/* 하얀색 로그인 카드 디자인 */
-.login-card {
-  background: white;
-  width: 100%;
-  max-width: 400px;
-  padding: 40px;
-  border-radius: 16px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05); /* 부드러운 그림자 */
-}
-
-/* 제목 영역 */
-.login-header {
-  text-align: center;
-  margin-bottom: 30px;
-}
-
-.login-header h2 {
-  margin: 0;
-  color: #333;
-  font-size: 24px;
-  font-weight: 700;
-}
-
-.login-header p {
-  margin-top: 8px;
-  color: #777;
-  font-size: 14px;
-}
-
-/* 폼 요소 정렬 */
-.login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-/* 입력창 그룹 */
-.input-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.input-group label {
-  font-size: 13px;
-  font-weight: 600;
-  color: #555;
-}
-
-/* 입력창 디자인 */
-.input-group input {
-  padding: 14px 16px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 15px;
-  transition: all 0.3s ease; /* 부드러운 전환 효과 */
-}
-
-/* 입력창 클릭(포커스) 시 효과 */
-.input-group input:focus {
-  outline: none;
-  border-color: #4A90E2; /* 파란색 테두리 */
-  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
-}
-
-/* 로그인 버튼 디자인 */
-.login-btn {
-  margin-top: 10px;
-  padding: 14px;
-  background-color: #4A90E2;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-/* 버튼 마우스 오버 효과 */
-.login-btn:hover {
-  background-color: #357ABD;
-}
-
-/* 폼 기본 제출(엔터 등) 시 버튼 클릭되도록 설정 */
-button:focus {
-  outline: none;
-}
-</style>

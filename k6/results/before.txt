@@ -1,0 +1,6 @@
+── before ──
+students_list    avg      2.0ms  p95      3.4ms  p99      4.7ms
+student_detail   avg      1.3ms  p95      2.7ms  p99      3.6ms
+grades           avg      6.0ms  p95      8.0ms  p99     10.5ms
+courses          avg      1.5ms  p95      2.8ms  p99      3.7ms
+total reqs 58499 (276.6/s), failed 0.00%
